@@ -1,6 +1,13 @@
 // What's new, newest first. Shown once after each update (Settings → Morgul → What's new shows it again).
 // Add an entry here and bump app/version.json for every release.
 const APP_CHANGELOG = [
+  { v: "1.9.1", items: [
+    "<b>PDFs are saved as files.</b> Export → <b>⎙ PDF file</b>, the <b>World Bible</b> as PDF, a compiled book as PDF and ⋯ → Save as PDF on an entry now save a PDF straight into the <b>Exports</b> folder, with no print window, and offer to show or open it. (Before, they only opened the print window, so nothing was saved unless you chose “Save as PDF” there.)",
+    "<b>Fixed:</b> in the Export window, <b>PDF</b> and <b>Website folder</b> did nothing at all. Both work now.",
+  ], bg: [
+    "<b>PDF файловете се запазват.</b> Износ → <b>⎙ PDF файл</b>, <b>Библията на света</b> като PDF, компилирана книга като PDF и ⋯ → Запази като PDF вече запазват PDF директно в папка <b>Exports</b>, без прозорец за печат, и предлагат да го покажат или отворят.",
+    "<b>Поправено:</b> в прозореца Износ <b>PDF</b> и <b>Уеб папка</b> не правеха нищо. Вече работят.",
+  ] },
   { v: "1.9.0", items: [
     "<b>Saved answers:</b> every answer you gave to Morgul's questions, from every entry, on one page — grouped by entry with its question. <b>Keep in text</b>, <b>Discard</b>, or <b>Open</b> the entry beside the list. Filter by type and search.",
     "It appears in the sidebar under Inbox while answers are waiting (with how many), and in All tools; I'm stuck shows a reminder card.",

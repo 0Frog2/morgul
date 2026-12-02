@@ -129,7 +129,7 @@ const Entry = (() => {
   function moreMenu(anchor, e, pane) {
     const items = [
       ["writing", "✎ " + t("Writing mode")], ["history", "⟲ " + t("History")], ["used", "⌕ " + t("Where is this used?")],
-      ["check", "⚖ " + t("Check this entry")], ["print", "⎙ " + t("Print / PDF")], ["export", "⇪ " + tf("Export as web page", "Експорт като уеб страница")],
+      ["check", "⚖ " + t("Check this entry")], ["print", "⎙ " + tf("Save as PDF", "Запази като PDF")], ["export", "⇪ " + tf("Export as web page", "Експорт като уеб страница")],
       ["todo", "☐ " + tf("Add a to-do for this entry", "Добави задача към записа")], ["dup", "⧉ " + tf("Duplicate", "Дублирай")],
       M.world.templates?.[e.type]?.from === e.title ? ["untpl", "▭ " + tf("Stop using as template", "Спри да е шаблон")] : ["tpl", "▭ " + tf(`Use as template for new ${typeName(e.type)} entries`, `Шаблон за нови записи „${typeName(e.type)}“`)],
       ["delete", "🗑 " + t("Delete")],

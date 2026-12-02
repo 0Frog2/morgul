@@ -55,7 +55,7 @@ const BG = {
   "World": "Свят", "Tools": "Инструменти", "Types": "Видове", "New": "Нов", "New entry": "Нов запис", "Save": "Запази",
   "Edit": "Редактирай", "Done": "Готово", "Delete": "Изтрий", "Cancel": "Отказ", "Close": "Затвори", "Add": "Добави",
   "Open beside": "Отвори до", "History": "История на версиите", "Where is this used?": "Къде се използва?", "Export": "Експорт",
-  "Print / PDF": "Печат / PDF", "Writing mode": "Режим за писане", "Pin": "Закачи", "Unpin": "Откачи", "Tags": "Етикети",
+  "Print / PDF": "Печат / PDF", "Save as PDF": "Запази като PDF", "Writing mode": "Режим за писане", "Pin": "Закачи", "Unpin": "Откачи", "Tags": "Етикети",
   "Aliases": "Други имена", "Status": "Статус", "Canon": "Канон", "Draft": "Чернова", "Scrapped": "Отхвърлено", "Type": "Вид",
   "Images": "Изображения", "Drop images here or click": "Пуснете изображения тук или щракнете", "Links here": "Връзки към това",
   "Mentioned without a link": "Споменато без връзка", "Nothing links here yet.": "Още нищо не сочи насам.", "Title": "Заглавие",
@@ -369,9 +369,9 @@ function touchRecent(id) {
 const Bus = { h: {}, on(n, f) { (this.h[n] = this.h[n] || []).push(f); }, emit(n, ...a) { (this.h[n] || []).forEach(f => f(...a)); } };
 
 // ------------------------------------------------------------------ UI helpers
-function toast(text, kind = "") {
+function toast(text, kind = "", ms = 0) {
   const d = document.createElement("div"); d.className = "toast " + kind; d.textContent = text;
-  $("#toasts").appendChild(d); setTimeout(() => d.remove(), kind === "error" ? 6000 : 3200);
+  $("#toasts").appendChild(d); setTimeout(() => d.remove(), ms || (kind === "error" ? 6000 : 3200)); return d;
 }
 function modal(title, html, { wide = false, buttons = [], onOpen } = {}) {
   return new Promise(res => {

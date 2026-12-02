@@ -12,6 +12,7 @@ import socket
 import subprocess
 import sys
 import threading
+import secrets
 import time
 import urllib.error
 import urllib.request
@@ -1297,6 +1298,9 @@ class H(BaseHTTPRequestHandler):
             return self.send_file(p) if p else self.send_error(403)
         if path.startswith("/api/"):
             return self.api_get(path[5:], parse_qs(u.query))
+        if path.startswith("/printpage/"):
+            p = PDF_DIR / (re.sub(r"[^0-9a-f]", "", path[len("/printpage/"):]) + ".html")
+            return self.send_file(p) if p.exists() else self.send_error(404)
         p = self.safe(WEB, path.lstrip("/"))
         return self.send_file(p) if p else self.send_error(403)
 
@@ -1451,6 +1455,10 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json(milestone_delete(b.get("file")))
             except (OSError, KeyError, zipfile.BadZipFile) as e:
                 return self.send_json({"error": str(e).strip("'")}, 400)
+        if route == "pdf":
+            b = self.jbody()
+            r = make_pdf(b.get("html") or "", b.get("name") or "Morgul")
+            return self.send_json(r, 200 if r.get("file") else 400)
         if route == "world/export":
             self.jbody()
             return self.send_json(world_export_file())
@@ -1665,6 +1673,61 @@ def find_browser():
              Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Microsoft/Edge/Application/msedge.exe",
              Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Google/Chrome/Application/chrome.exe"]
     return next((c for c in cands if c.exists()), None)
+
+
+# ---------------------------------------------------------------- PDF files without the print window
+# The page to print is saved in .local/pdf, and Edge (or Chrome) prints it to a PDF in the background, offline, with no window.
+PDF_DIR = LOCAL / "pdf"
+
+
+def find_pdf_browser():
+    exe = find_browser()
+    if exe:
+        return str(exe)
+    for name in ("msedge", "microsoft-edge", "google-chrome", "chromium", "chromium-browser", "chrome"):
+        w = shutil.which(name)
+        if w:
+            return w
+    return None
+
+
+def make_pdf(html, name):
+    exe = find_pdf_browser()
+    if not exe:
+        return {"error": "Edge or Chrome is needed to make a PDF."}
+    PDF_DIR.mkdir(parents=True, exist_ok=True)
+    for old in PDF_DIR.glob("*.html"):               # yesterday's pages are not needed any more
+        if time.time() - old.stat().st_mtime > 3600:
+            old.unlink(missing_ok=True)
+    page_id = secrets.token_hex(6)
+    page = PDF_DIR / f"{page_id}.html"
+    page.write_text('<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/style.css">'
+                    '<style>:root,html{color-scheme:light!important}.print-root{display:block}html,body,.print-root,.book,.book section,.pe{background:#fff!important;color:#111!important}'
+                    '.print-root a,.print-root .wl{color:#111!important}@page{margin:16mm 15mm}</style></head><body class="printing">'
+                    f'<div id="print" class="print-root">{html}</div></body></html>', encoding="utf-8")
+    EXPORTS.mkdir(exist_ok=True)
+    base = slug(name)[:80] or "Morgul"
+    target = EXPORTS / f"{base} {datetime.now():%Y-%m-%d}.pdf"
+    n = 2
+    while target.exists():
+        target = EXPORTS / f"{base} {datetime.now():%Y-%m-%d} ({n}).pdf"
+        n += 1
+    args = [exe, "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--no-pdf-header-footer",
+            "--hide-scrollbars", f"--user-data-dir={LOCAL / 'pdf-profile'}", "--virtual-time-budget=15000",
+            f"--print-to-pdf={target}", f"http://127.0.0.1:{PORT}/printpage/{page_id}"]
+    if sys.platform != "win32":
+        args.insert(2, "--no-sandbox")
+    try:
+        flags = 0x08000000 if sys.platform == "win32" else 0      # no console window on Windows
+        subprocess.run(args, timeout=180, capture_output=True, creationflags=flags)
+    except subprocess.TimeoutExpired:
+        return {"error": "Making the PDF took too long."}
+    finally:
+        page.unlink(missing_ok=True)
+    if not target.exists() or target.stat().st_size < 500:
+        return {"error": "The PDF could not be made."}
+    log("pdf", target.name)
+    return {"file": str(target), "size": target.stat().st_size}
 
 
 def open_window():

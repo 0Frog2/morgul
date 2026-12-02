@@ -1,8 +1,8 @@
 {
-  "version": "1.9.0",
-  "date": "2026-11-25",
+  "version": "1.9.1",
+  "date": "2026-12-02",
   "repo": "0Frog2/morgul",
   "notes": [
-    "Saved answers: every answer from question sessions in one place"
+    "PDF exports are saved straight into the Exports folder"
   ]
 }

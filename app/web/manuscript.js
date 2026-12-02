@@ -190,7 +190,7 @@ const Compile = {
         <label>${tf("Author", "Автор")}</label><input class="input" data-author value="${esc(B?.fields?.author || M.settings.authorName || "")}">
         <label data-bopt></label><div class="small" data-bopt><label><input type="checkbox" data-canon> ${tf("Only canon entries", "Само записи канон")}</label> &nbsp; <label><input type="checkbox" data-images checked> ${tf("Include images and maps", "С изображения и карти")}</label></div>
       </div>
-      <div class="faint small" style="margin-top:10px">${tf("Secret entries, author-only notes and :::secret parts are always left out. [[Links]] become plain words. Files go to the Exports folder; PDF opens the print window, where you pick “Save as PDF”.", "Тайните записи, бележките на автора и :::secret частите винаги се пропускат. [[Връзките]] стават обикновени думи. Файловете отиват в папка Exports; PDF отваря прозореца за печат, където изберете „Запиши като PDF“.")}</div>`,
+      <div class="faint small" style="margin-top:10px">${tf("Secret entries, author-only notes and :::secret parts are always left out. [[Links]] become plain words. Files go to the Exports folder; PDF is saved there too, ready to use.", "Тайните записи, бележките на автора и :::secret частите винаги се пропускат. [[Връзките]] стават обикновени думи. Файловете отиват в папка Exports; PDF също се запазва там.")}</div>`,
       { wide: true, buttons: [{ label: t("Cancel"), value: null }, { label: tf("Create", "Създай"), cls: "primary", value: ov => ({
           what: $("[data-what]", ov).value, fmt: $("[data-fmt] .on", ov).dataset.f, title: $("[data-title]", ov).value.trim(), author: $("[data-author]", ov).value.trim(),
           canon: $("[data-canon]", ov).checked, images: $("[data-images]", ov).checked }) }],
@@ -216,13 +216,13 @@ const Compile = {
   print(title, author, sections, bible) {
     const md = s => MD.render(s, { noSecrets: true, link: (n, label) => esc(label) });
     const toc = sections.filter(s => s.level === 1);
-    $("#print").innerHTML = `<div class="book ${bible ? "bible" : "novel"}"><div class="b-title"><h1>${esc(title)}</h1>${author ? `<div class="b-author">${esc(author)}</div>` : ""}</div>
+    const html = `<div class="book ${bible ? "bible" : "novel"}"><div class="b-title"><h1>${esc(title)}</h1>${author ? `<div class="b-author">${esc(author)}</div>` : ""}</div>
       ${toc.length > 1 ? `<div class="b-toc"><h2>${tf("Contents", "Съдържание")}</h2>${toc.map(s => `<div>${esc(s.title)}</div>`).join("")}</div>` : ""}
       ${sections.map(s => `<section class="b-${s.level === 1 ? "part" : "entry"}"><${s.level === 1 ? "h2" : "h3"}>${esc(s.title)}</${s.level === 1 ? "h2" : "h3"}>
         ${s.kindLabel ? `<div class="b-kind">${esc(s.kindLabel)}</div>` : ""}
         ${s.fields?.length ? `<table>${s.fields.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>` : ""}
         ${md(s.text || "").replace(/<p>\s*(\*\s*){3}<\/p>|<hr>/g, '<p class="b-break">*&nbsp;&nbsp;&nbsp;*&nbsp;&nbsp;&nbsp;*</p>')}
         ${(s.images || []).map(f => `<img src="${img(f)}">`).join("")}</section>`).join("")}</div>`;
-    setTimeout(() => window.print(), 300);
+    Exporter.savePdf(html, title + (bible && !/bible|библия/i.test(title) ? " - World Bible" : ""));
   },
 };

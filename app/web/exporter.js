@@ -54,29 +54,46 @@ const Exporter = (() => {
     api("open", { path: r.path + "\\index.html" }).catch(() => {});
   }
 
+  // a PDF straight into the Exports folder (Morgul asks Edge to print it in the background); the print window only if that fails
+  async function savePdf(html, name) {
+    const wait = toast(tf("Making the PDF… this can take a little while for a big world.", "Правя PDF… при голям свят това отнема малко време."), "info", 60000);
+    try {
+      const r = await api("pdf", { html, name });
+      wait?.remove?.();
+      const res = await modal(tf("PDF saved", "PDF файлът е запазен"), `<p>${tf("Saved in the Exports folder (next to Morgul)", "Запазен в папка Exports (до Morgul)")}: <b>${esc(r.file.split(/[\\/]/).pop())}</b> · ${r.size > 1048576 ? (r.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(r.size / 1024)) + " KB"}</p>`,
+        { buttons: [{ label: tf("Show the file", "Покажи файла"), value: "show" }, { label: tf("Open it", "Отвори го"), value: "open" }, { label: tf("Close", "Затвори"), cls: "primary", value: null }] });
+      if (res === "show") api("open", { path: r.file.replace(/[\\/][^\\/]*$/, "") });
+      if (res === "open") api("open", { path: r.file });
+    } catch (err) {
+      wait?.remove?.();
+      toast(tf("Couldn't make the PDF directly (" + err.message + "). Opening the print window: choose “Save as PDF” there.", "Не можах да направя PDF директно. Отварям прозореца за печат: изберете „Запиши като PDF“."), "warn");
+      $("#print").innerHTML = html; setTimeout(() => window.print(), 300);
+    }
+  }
   function print(ids = null) {
     const list = publicEntries(ids);
     if (!list.length) return toast(tf("Nothing to print.", "Няма какво да се отпечата."), "warn");
-    $("#print").innerHTML = list.map(e => `<div class="pe"><div class="meta">${esc(typeName(e.type))}</div><h1>${esc(e.title)}</h1>
+    const html = list.map(e => `<div class="pe"><div class="meta">${esc(typeName(e.type))}</div><h1>${esc(e.title)}</h1>
       ${fieldsHtml(e, () => null) ? `<table>${fieldsHtml(e, () => null)}</table>` : ""}${MD.render(e.body, { noSecrets: true, link: (n, label) => esc(label) })}
       ${(e.images || []).map(f => `<img src="${img(f)}">`).join("")}</div>`).join("");
-    setTimeout(() => window.print(), 150);
+    savePdf(html, (M.world.name || "Morgul world") + " - entries");
   }
 
+  // the window's choices are read while it is still open (it is emptied as soon as it closes)
+  const pick = (how, ov) => ({ how, keep: new Set($$("[data-t]", ov).filter(c => c.checked).map(c => c.dataset.t)), canon: !!$("[data-canon]", ov)?.checked });
   async function dialog() {
     const types = M.world.types.filter(x => entriesOf(x.key).length && !["note", "secret"].includes(x.key));
     const res = await modal(t("Export"), `<div class="muted small" style="margin-bottom:10px">${tf("Secret entries, author-only notes and :::secret parts are always left out.", "Тайните записи, бележките само за автора и частите :::secret винаги се пропускат.")}</div>
       <div class="row" style="margin-bottom:10px">${types.map(x => `<label class="chip on"><input type="checkbox" data-t="${x.key}" checked hidden>${x.icon} ${esc(typeName(x.key))} (${entriesOf(x.key).length})</label>`).join("")}</div>
       <label class="small muted"><input type="checkbox" data-canon> ${tf("Only canon", "Само канон")}</label>`, {
-      buttons: [{ label: t("Cancel"), value: null }, { label: "❡ " + tf("World Bible / book…", "Библия на света / книга…"), value: ov => ({ how: "compile", ov }) }, { label: "⎙ " + t("Print / PDF"), value: ov => ({ how: "print", ov }) }, { label: "⇪ " + tf("Website folder", "Уеб папка"), cls: "primary", value: ov => ({ how: "site", ov }) }],
+      buttons: [{ label: t("Cancel"), value: null }, { label: "❡ " + tf("World Bible / book…", "Библия на света / книга…"), value: ov => pick("compile", ov) }, { label: "⎙ " + tf("PDF file", "PDF файл"), value: ov => pick("print", ov) }, { label: "⇪ " + tf("Website folder", "Уеб папка"), cls: "primary", value: ov => pick("site", ov) }],
       onOpen: ov => $$("label.chip", ov).forEach(l => l.onclick = ev => { ev.preventDefault(); const c = $("input", l); c.checked = !c.checked; l.classList.toggle("on", c.checked); }),
     });
     if (!res) return;
     if (res.how === "compile") return Compile.dialog();
-    const keep = new Set($$("[data-t]", res.ov).filter(c => c.checked).map(c => c.dataset.t));
-    const canon = $("[data-canon]", res.ov).checked;
+    const keep = res.keep, canon = res.canon;
     const ids = [...M.entries.values()].filter(e => keep.has(e.type) && (!canon || e.status === "canon")).map(e => e.id);
     res.how === "print" ? print(ids) : site(ids, M.world.name || "Morgul World");
   }
-  return { site, print, dialog };
+  return { site, print, dialog, savePdf };
 })();

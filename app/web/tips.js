@@ -71,6 +71,9 @@ const TIP_TEXT = [
   ["Keep in text", "Запази в текста", "Add this answer to the end of its entry's text.", "Добавя отговора в края на текста на записа."],
   ["Discard", "Отхвърли", "Throw this answer away (Morgul asks first on the Saved answers page).", "Изхвърля отговора."],
   ["Review", "Прегледай", "Open Saved answers: every answer waiting in one place.", "Отваря Запазени отговори: всички чакащи отговори на едно място."],
+  ["PDF file", "PDF файл", "Save the chosen types as one PDF file in the Exports folder (no print window).", "Запазва избраните видове като един PDF файл в папка Exports."],
+  ["World Bible / book", "Библия на света / книга", "The whole world as a book: Word, PDF, e-book or Markdown, with a title page, contents and pictures.", "Целият свят като книга: Word, PDF, е-книга или Markdown."],
+  ["Show the file", "Покажи файла", "Open the folder where the file was saved.", "Отваря папката с файла."],
   ["Center horizontally", "Центрирай хоризонтално", "Move the figures to the middle, left to right.", "Мести фигурите в средата, хоризонтално."],
   ["Center vertically", "Центрирай вертикално", "Move the figures to the middle, top to bottom.", "Мести фигурите в средата, вертикално."],
 ];
