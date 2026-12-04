@@ -573,3 +573,10 @@ textarea.tidy-pane { width: 100%; resize: none; font: 14px/1.55 var(--sans); col
 .ans-group .ans-title { font: 600 16px var(--serif); cursor: pointer; }
 .ans-group .notes-box { margin-top: 8px; }
 .ans-remind { margin-bottom: 12px; border-color: var(--accent); }
+
+/* 1.10.0 focus mode */
+.focus-card { border-color: var(--accent); margin-bottom: 14px; padding: 16px 18px; }
+.focus-card .focus-text { font: 600 19px/1.3 var(--serif); margin: 4px 0 4px; }
+.guide-card { border-left: 3px solid var(--accent); margin-bottom: 14px; }
+.guide-card ol { margin: 6px 0 6px 18px; padding: 0; }
+.guide-card li { margin: 3px 0; }

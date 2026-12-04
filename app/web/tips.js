@@ -74,6 +74,9 @@ const TIP_TEXT = [
   ["PDF file", "PDF файл", "Save the chosen types as one PDF file in the Exports folder (no print window).", "Запазва избраните видове като един PDF файл в папка Exports."],
   ["World Bible / book", "Библия на света / книга", "The whole world as a book: Word, PDF, e-book or Markdown, with a title page, contents and pictures.", "Целият свят като книга: Word, PDF, е-книга или Markdown."],
   ["Show the file", "Покажи файла", "Open the folder where the file was saved.", "Отваря папката с файла."],
+  ["Something else", "Нещо друго", "Show another suggestion.", "Показва друго предложение."],
+  ["Skip for today", "Пропусни за днес", "Hide this suggestion until tomorrow.", "Скрива предложението до утре."],
+  ["Change centre", "Смени центъра", "Choose a different entry as the centre of your story; suggestions grow out from it.", "Изберете друг запис за център на историята."],
   ["Center horizontally", "Центрирай хоризонтално", "Move the figures to the middle, left to right.", "Мести фигурите в средата, хоризонтално."],
   ["Center vertically", "Центрирай вертикално", "Move the figures to the middle, top to bottom.", "Мести фигурите в средата, вертикално."],
 ];

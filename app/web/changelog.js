@@ -1,6 +1,17 @@
 // What's new, newest first. Shown once after each update (Settings → Morgul → What's new shows it again).
 // Add an entry here and bump app/version.json for every release.
 const APP_CHANGELOG = [
+  { v: "1.10.0", items: [
+    "<b>Focus mode</b> (on by default; Settings → Focus mode): less at once, for when a world feels overwhelming.",
+    "The Dashboard shows <b>Your next step</b> — one small task for one sitting, growing out from the <b>centre of your story</b> (choose it: a person, a place, an object). Do it, see something else, or skip it for today.",
+    "Tools stay out of the sidebar until your world uses them: the timeline once something has a date, maps once you have a map, family trees once someone has a parent… They mostly fill themselves as you write.",
+    "Tools you haven't started yet show <b>How to begin</b>: three short steps, and a reminder that they can wait.",
+  ], bg: [
+    "<b>Режим фокус</b> (включен; Настройки → Режим фокус): по-малко наведнъж, когато светът ви се струва твърде много.",
+    "Таблото показва <b>Следваща стъпка</b> — една малка задача за едно сядане, растяща от <b>центъра на историята</b> (изберете го). Направете я, вижте друга или я пропуснете за днес.",
+    "Инструментите не са в лентата, докато светът не ги ползва: хрониката, когато нещо има дата, картите, когато има карта… Повечето се попълват сами.",
+    "Незапочнатите инструменти показват <b>Как да започнете</b>: три кратки стъпки и напомняне, че могат да почакат.",
+  ] },
   { v: "1.9.1", items: [
     "<b>PDFs are saved as files.</b> Export → <b>⎙ PDF file</b>, the <b>World Bible</b> as PDF, a compiled book as PDF and ⋯ → Save as PDF on an entry now save a PDF straight into the <b>Exports</b> folder, with no print window, and offer to show or open it. (Before, they only opened the print window, so nothing was saved unless you chose “Save as PDF” there.)",
     "<b>Fixed:</b> in the Export window, <b>PDF</b> and <b>Website folder</b> did nothing at all. Both work now.",

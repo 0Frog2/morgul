@@ -1,8 +1,8 @@
 {
-  "version": "1.9.1",
-  "date": "2026-12-02",
+  "version": "1.10.0",
+  "date": "2026-12-04",
   "repo": "0Frog2/morgul",
   "notes": [
-    "PDF exports are saved straight into the Exports folder"
+    "Focus mode: one next step, tools appear when used, how to begin"
   ]
 }

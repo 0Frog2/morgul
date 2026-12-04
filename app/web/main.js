@@ -30,7 +30,9 @@ const TOOLS = [
 const TOOL_GROUPS = { time: ["Time", "Време"], write: ["Writing", "Писане"], world: ["Places and lore", "Места и знание"], play: ["Playing", "Игра"], keep: ["Keeping it tidy", "Поддръжка"] };
 const DEFAULT_PINS = ["timeline", "calendar", "story", "maps", "boards"];
 const Nav = {
-  pins: () => Array.isArray(M.settings.navTools) ? M.settings.navTools : DEFAULT_PINS,
+  allPins: () => Array.isArray(M.settings.navTools) ? M.settings.navTools : DEFAULT_PINS,
+  // in Focus mode a pinned tool shows once the world uses it (focus.js decides what "uses" means)
+  pins: () => typeof Focus !== "undefined" && Focus.on() ? Nav.allPins().filter(v => Focus.started(v)) : Nav.allPins(),
   async setPins(p) { M.settings = await api("settings", { navTools: p }); Nav.render(); },
   folded: k => (M.state.navFolded || []).includes(k),
   fold(k) { const f = new Set(M.state.navFolded || []); f.has(k) ? f.delete(k) : f.add(k); M.state.navFolded = [...f]; saveState(); Nav.render(); },
@@ -71,8 +73,8 @@ const Nav = {
 
 // All tools: every tool in one place, with ☆ to pin it to the sidebar; and every entry type.
 Views.tools = (el, r, pane) => {
-  const pins = new Set(Nav.pins());
-  const tile = x => `<div class="tool-tile" data-go="${x[0]}"><i>${x[1]}</i><div class="main"><div class="t">${esc(tf(x[2], x[3]))}</div><div class="d">${esc(tf(x[4], x[5]))}</div></div>
+  const pins = new Set((Nav.allPins || Nav.pins)()), waits = v => typeof Focus !== "undefined" && Focus.on() && !Focus.started(v);
+  const tile = x => `<div class="tool-tile" data-go="${x[0]}"><i>${x[1]}</i><div class="main"><div class="t">${esc(tf(x[2], x[3]))}</div><div class="d">${esc(tf(x[4], x[5]))}${waits(x[0]) ? ` · <span class="faint">${tf("not started yet", "още не е започнато")}</span>` : ""}</div></div>
     <button class="pin ${pins.has(x[0]) ? "on" : ""}" data-pin="${x[0]}" title="${pins.has(x[0]) ? tf("Unpin from the sidebar", "Махни от страничната лента") : tf("Pin to the sidebar", "Закачи в страничната лента")}">${pins.has(x[0]) ? "★" : "☆"}</button></div>`;
   const types = M.world.types.filter(x => x.key !== "note" && x.key !== "map");
   el.innerHTML = paneHead(`⋯ ${tf("All tools", "Всички инструменти")}`, "", pane) + `<div class="pane-body"><div class="wrap wide">
@@ -84,7 +86,8 @@ Views.tools = (el, r, pane) => {
     <div class="faint small" style="margin-top:8px">${tf("Types with entries show in the sidebar by themselves.", "Видовете със записи се показват в страничната лента сами.")}</div>
   </div></div>`;
   $$("[data-go]", el).forEach(x => x.onclick = ev => { if (ev.target.closest("[data-pin]")) return; x.dataset.go === "export" ? Exporter.dialog() : Panes.show({ view: x.dataset.go }, pane); });
-  $$("[data-pin]", el).forEach(b => b.onclick = async ev => { ev.stopPropagation(); const p = Nav.pins().filter(v => v !== b.dataset.pin); if (!pins.has(b.dataset.pin)) p.push(b.dataset.pin);
+  $$("[data-pin]", el).forEach(b => b.onclick = async ev => { ev.stopPropagation(); const p = (Nav.allPins || Nav.pins)().filter(v => v !== b.dataset.pin); if (!pins.has(b.dataset.pin)) { p.push(b.dataset.pin);
+      if (waits(b.dataset.pin)) toast(tf("Pinned. In Focus mode it shows in the sidebar once you start using it.", "Закачено. В режим фокус ще се появи в лентата, когато започнете да го ползвате."), "", 5000); }
     await Nav.setPins(TOOLS.map(x => x[0]).filter(v => p.includes(v))); Panes.refresh(); });
   $$("[data-type]", el).forEach(x => x.onclick = ev => { if (ev.target.closest("[data-newt]")) return; Panes.show({ view: "browse", type: x.dataset.type }, pane); });
   $$("[data-newt]", el).forEach(b => b.onclick = async ev => { ev.stopPropagation(); const e = await createEntry(b.dataset.newt, ""); Entry.editing.add(e.id); open(e.id); });
