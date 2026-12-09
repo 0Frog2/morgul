@@ -1,6 +1,17 @@
 // What's new, newest first. Shown once after each update (Settings → Morgul → What's new shows it again).
 // Add an entry here and bump app/version.json for every release.
 const APP_CHANGELOG = [
+  { v: "1.11.0", items: [
+    "<b>Sigils:</b> rest the mouse on any picture on an entry and press <b>⛨</b> to mark it as a sigil — a name, a kind (heraldic, magical, religious or other), what it means, and the other places, people or things it marks. One sigil can mark many locations; it shows on each of their pages.",
+    "<b>Heraldry &amp; sigils</b> (the sidebar's Heraldry, renamed): every sigil and coat of arms in one list, with search and filters by kind and owner. <b>＋ New sigil</b> adds one from there.",
+    "<b>⇄ Replace picture:</b> change a sigil's drawing (or any picture on an entry) without losing its name, meaning or places.",
+    "Each type in the sidebar now says what it holds when you rest the mouse on it, like Locations: places in your world.",
+  ], bg: [
+    "<b>Сигили:</b> задръжте мишката върху картина на запис и натиснете <b>⛨</b>, за да я отбележите като сигил — име, вид (хералдически, магически, религиозен или друг), значение и другите места, хора или неща, които бележи. Един сигил може да бележи много места и се вижда на страницата на всяко.",
+    "<b>Хералдика и сигили</b> (бившата Хералдика): всички сигили и гербове в един списък, с търсене и филтри по вид и притежател. <b>＋ Нов сигил</b> добавя оттам.",
+    "<b>⇄ Смени картината:</b> сменете рисунката на сигил (или всяка картина на запис), без да губите име, значение и места.",
+    "Всеки вид в лентата вече казва какво съдържа, когато задържите мишката върху него, напр. Места: местата в света ви.",
+  ] },
   { v: "1.10.0", items: [
     "<b>Focus mode</b> (on by default; Settings → Focus mode): less at once, for when a world feels overwhelming.",
     "The Dashboard shows <b>Your next step</b> — one small task for one sitting, growing out from the <b>centre of your story</b> (choose it: a person, a place, an object). Do it, see something else, or skip it for today.",

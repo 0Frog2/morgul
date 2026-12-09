@@ -243,17 +243,4 @@ const HER = {
     $("[data-herimg]", box)?.addEventListener("click", () => HER.toImage(e.id));
   };
 })();
-
-// a page with every coat of arms in the world
-Views.heraldry = (el, r, pane) => {
-  const withArms = sortByTitle([...M.entries.values()].filter(e => e.arms));
-  const without = sortByTitle([...M.entries.values()].filter(e => !e.arms && HER.types.includes(e.type) && e.status !== "scrapped" && ["faction", "government", "location"].includes(e.type)));
-  el.innerHTML = paneHead(`⛨ ${tf("Heraldry", "Хералдика")}`, "", pane) + `<div class="pane-body"><div class="wrap wide">
-    <p class="muted">${tf("Coats of arms for factions, houses, places, rulers and gods. Make one from any entry's page, or here.", "Гербове за фракции, родове, места, владетели и богове. Създават се от страницата на записа или оттук.")}</p>
-    ${withArms.length ? `<div class="her-grid">${withArms.map(e => `<div class="her-item" data-her="${e.id}">${HER.svg(e.arms, 110)}<div class="t">${esc(e.title)}</div><div class="faint small">${esc(typeName(e.type))}</div></div>`).join("")}</div>`
-      : `<div class="empty">${tf("No coats of arms yet.", "Още няма гербове.")}</div>`}
-    ${without.length ? `<div class="section-title">${tf("Without arms", "Без герб")} (${without.length})</div><div class="row" style="flex-wrap:wrap;gap:6px">${without.slice(0, 60).map(e => `<span class="chip" data-add="${e.id}">⛨ ${esc(e.title)}</span>`).join("")}</div>` : ""}
-    </div></div>`;
-  $$("[data-her]", el).forEach(x => x.onclick = () => HER.editEntry(x.dataset.her).then(() => Panes.refresh()));
-  $$("[data-add]", el).forEach(x => x.onclick = () => HER.editEntry(x.dataset.add).then(() => Panes.refresh()));
-};
+// the Heraldry & sigils page is in sigils.js

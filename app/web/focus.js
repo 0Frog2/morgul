@@ -15,7 +15,7 @@ const Focus = {
       case "story": return any("chapter") || any("scene") || any("book");
       case "boards": return (M.world.boards || []).length > 0;
       case "maps": case "mapmaker": return any("map");
-      case "heraldry": return [...M.entries.values()].some(e => e.arms);
+      case "heraldry": return [...M.entries.values()].some(e => e.arms || e.sigils);
       case "alchemy": return any("ingredient") || any("potion") || any("ritual");
       case "relations": case "family": return [...M.entries.values()].some(e => (e.fields?.relations || []).length);
       case "glossary": return any("term") || any("language");
@@ -133,7 +133,7 @@ const GUIDES = {
   story: [["Make a book (＋ Book) — even a working title is fine.", "Направете книга (＋ Книга) — стига и работно заглавие."], ["Add Chapter 1, and a scene inside it.", "Добавете Глава 1 и сцена в нея."], ["Write the scene. Reordering, outlines and compiling are there when you need them.", "Напишете сцената. Подредбата, плановете и компилирането са тук, когато ви потрябват."]],
   boards: [["＋ New corkboard — call it after what you're puzzling over.", "＋ Ново корково табло — кръстете го на това, над което мислите."], ["Add the entries involved and a few notes.", "Добавете записите и няколко бележки."], ["Tie them with string (〰) to see how they connect.", "Свържете ги с конец (〰), за да видите връзките."]],
   maps: [["Press ✦ Make a map.", "Натиснете ✦ Създай карта."], ["Trace a map you drew (⇪), or draw a quick outline with ✎ Draw land. Save it.", "Прерисувайте своя карта (⇪) или начертайте контур с ✎ Начертай суша. Запазете."], ["Pin only the places you've already written about.", "Закачете само местата, за които вече сте писали."]],
-  heraldry: [["Open a faction, a noble house or a ruler.", "Отворете фракция, род или владетел."], ["Press ⛨ Add a coat of arms, then 🎲 until one feels right.", "Натиснете ⛨ Добави герб, после 🎲, докато някой ви хареса."], ["It shows here and on the entry.", "Показва се тук и на записа."]],
+  heraldry: [["Open an entry with a picture of a sigil, or add one with ＋ New sigil.", "Отворете запис с картина на сигил или добавете с ＋ Нов сигил."], ["Rest the mouse on the picture and press ⛨ to name it and say what it marks.", "Задръжте мишката върху картината и натиснете ⛨, за да го наречете и кажете какво бележи."], ["For a house or faction, ⛨ Add a coat of arms makes arms. Both show here.", "За род или фракция ⛨ Добави герб създава герб. И двете се показват тук."]],
   alchemy: [["Make an Ingredient entry for one thing your alchemists use.", "Направете запис Съставка за нещо, което алхимиците ползват."], ["Make a Potion or Ritual and list the ingredient in it.", "Направете Отвара или Ритуал и впишете съставката."], ["This page links them up by itself.", "Тази страница ги свързва сама."]],
   relations: [["Open a character and press Edit.", "Отворете персонаж и натиснете Промени."], ["Under Relationships, add one: a rival, a teacher, a sibling…", "Под Връзки добавете една: съперник, учител, брат…"], ["This web draws itself from them.", "Тази мрежа се рисува сама от тях."]],
   family: [["Open a character and press Edit.", "Отворете персонаж и натиснете Промени."], ["Under Relationships, add a parent, child or spouse.", "Под Връзки добавете родител, дете или съпруг(а)."], ["The family tree draws itself here.", "Родословието се рисува само тук."]],

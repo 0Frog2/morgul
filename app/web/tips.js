@@ -94,6 +94,38 @@ const TIP_NAV = {
   stuck: ["Ideas for what to work on: thin entries, missing names, open threads, questions. A ⚖ number means contradictions.", "Идеи над какво да работите: тънки записи, липсващи имена, отворени нишки. ⚖ са противоречия."],
   tools: ["Every tool in one place. ☆ pins a tool to the sidebar.", "Всички инструменти на едно място. ☆ закача инструмент в лентата."],
 };
+// what each built-in type holds, for the sidebar (own types get a plain line)
+const TIP_TYPE = {
+  character: ["People and named beings: who they are, what they want, who they know.", "Хора и именувани същества: кои са, какво искат, кого познават."],
+  location: ["Places in your world: lands, cities, ruins, landmarks.", "Места в света: земи, градове, руини, забележителности."],
+  event: ["Things that happened, with their dates: wars, births, disasters.", "Случили се неща с дати: войни, раждания, бедствия."],
+  faction: ["Groups: houses, orders, cults, guilds, armies.", "Групи: родове, ордени, култове, гилдии, армии."],
+  entity: ["Powers that are not quite people: spirits, curses, forces.", "Сили, които не са точно хора: духове, проклятия, сили."],
+  creature: ["Beasts and monsters, wild or bred.", "Зверове и чудовища, диви или отгледани."],
+  item: ["Objects that matter: weapons, relics, heirlooms.", "Важни предмети: оръжия, реликви, наследства."],
+  ingredient: ["Herbs, minerals and parts used in alchemy.", "Билки, минерали и части за алхимия."],
+  potion: ["Brews and their effects.", "Отвари и действието им."],
+  ritual: ["Rites and spells: steps, cost, who knows them.", "Обреди и заклинания: стъпки, цена, кой ги знае."],
+  rule: ["How magic works, and what it cannot do.", "Как работи магията и какво не може."],
+  concept: ["Ideas, laws and ways of thinking in your world.", "Идеи, закони и начини на мислене в света."],
+  culture: ["Peoples' ways: customs, food, dress, values.", "Обичаи на народите: храна, облекло, ценности."],
+  religion: ["Faiths, their gods, teachings and followers.", "Вери, богове, учения и последователи."],
+  deity: ["Gods and the powers people worship.", "Богове и сили, на които хората се кланят."],
+  species: ["Races and peoples: how they live and differ.", "Раси и народи: как живеят и с какво се различават."],
+  government: ["Who rules where, and how: kingdoms, councils, laws.", "Кой управлява и как: царства, съвети, закони."],
+  currency: ["Money: coins, their worth and where they are used.", "Пари: монети, стойност и къде се ползват."],
+  holiday: ["Feasts and holy days in your calendar.", "Празници и свети дни в календара."],
+  book: ["Your books: chapters and scenes in order.", "Вашите книги: глави и сцени по ред."],
+  chapter: ["Chapters of your books.", "Глави от книгите ви."],
+  scene: ["Scenes: who is there, where and when.", "Сцени: кой, къде и кога."],
+  thread: ["Plot threads: open questions and where they lead.", "Сюжетни нишки: отворени въпроси и накъде водят."],
+  secret: ["Secrets: who knows them, and when they come out.", "Тайни: кой ги знае и кога излизат наяве."],
+  language: ["Languages, sounds and sample words.", "Езици, звуци и примерни думи."],
+  term: ["Words you invented, with their meaning.", "Измислени думи и значението им."],
+  map: ["Maps of your world, with pins.", "Карти на света с карфици."],
+  note: ["Loose notes that are not a thing in the world.", "Свободни бележки, които не са нещо от света."],
+  session: ["Notes from game sessions you ran.", "Бележки от игрови сесии."],
+};
 const TIP_FOOT = {
   captureBtn: ["Quick note: write something down fast; it goes to the Inbox (Ctrl+Space).", "Бърза бележка: запишете нещо бързо; отива във Входящи (Ctrl+Space)."],
   aiToggle: ["The AI helper: asks questions, points out contradictions, tidies text. It runs on your PC and never decides canon.", "AI помощникът: задава въпроси, посочва противоречия, подрежда текст. Работи на вашия компютър."],
@@ -133,6 +165,7 @@ const Tips = {
       const v = el.dataset.view, tool = typeof TOOLS !== "undefined" && TOOLS.find(x => x[0] === v);
       if (TIP_NAV[v]) tip = pair(TIP_NAV[v]);
       else if (tool) tip = `${tf(tool[2], tool[3])}: ${tf(tool[4], tool[5])}`;
+      else if (v === "browse" && el.dataset.id && TIP_TYPE[el.dataset.id]) tip = pair(TIP_TYPE[el.dataset.id]) + tf(" Shift+click opens beside.", " Shift+клик отваря отстрани.");
       else if (v === "browse" && el.dataset.id) tip = tf(`All your ${typeName(el.dataset.id)} entries. Shift+click opens beside.`, `Всички записи от вид ${typeName(el.dataset.id)}. Shift+клик ги отваря отстрани.`);
       else if (v === "browse") tip = this.lookup("Everything");
       else if (v === "smart") tip = tf("A smart list you saved: entries that match its filters, kept up to date.", "Умен списък: записите, които отговарят на филтрите му.");
