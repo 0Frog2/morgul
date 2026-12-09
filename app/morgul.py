@@ -46,10 +46,65 @@ def save_config(c):
     os.replace(tmp, CONFIG)
 
 
+# Google Drive (and similar) keeps "My Drive" either on its own drive letter (G:\My Drive, streaming)
+# or in the user folder (C:\Users\<name>\My Drive, mirroring). Switching modes moves the world, so look in both.
+CLOUD_ROOTS = ("My Drive", "Моят диск", "Google Drive", "OneDrive", "Dropbox")
+
+
+def other_world_places(path):
+    parts = Path(path).parts
+    for i, part in enumerate(parts):
+        if part in CLOUD_ROOTS:
+            rest = Path(*parts[i + 1:]) if i + 1 < len(parts) else Path()
+            roots = ("My Drive", "Моят диск") if part in ("My Drive", "Моят диск") else (part,)
+            bases = [Path.home()] + [Path(chr(c) + ":\\") for c in range(ord("C"), ord("Z") + 1)]
+            out = []
+            for b in bases:
+                for root in roots:
+                    for cand in (b / root / rest, b / "Google Drive" / root / rest):
+                        if str(cand) != str(path) and cand not in out:
+                            out.append(cand)
+            return out
+    return []
+
+
+def find_world(path):
+    """The configured world folder, or where it moved to (Google Drive mode switch), or None.
+    Right after Windows starts, a cloud drive letter may not be there yet, so wait a little for it."""
+    p = Path(path)
+    if p.is_dir():
+        return p, False
+    for cand in other_world_places(path):
+        try:
+            if cand.is_dir() and (cand / "_morgul").is_dir():
+                return cand, True
+        except OSError:
+            pass
+    drive = p.drive
+    if drive and not Path(drive + "\\").exists():
+        for _ in range(24):          # up to 12 seconds
+            time.sleep(0.5)
+            if p.is_dir():
+                return p, False
+    return None, False
+
+
 _cfg = load_config()
 WORLD_MISSING = ""                  # the chosen world folder couldn't be found (unplugged drive, moved folder)
-if _cfg.get("current") and Path(_cfg["current"]).is_dir():
-    WORLD = Path(_cfg["current"])
+WORLD_MOVED = ""                    # the world was found in another place (Google Drive switched modes)
+_found, _moved = find_world(_cfg["current"]) if _cfg.get("current") else (None, False)
+if _found:
+    WORLD = _found
+    if _moved:
+        WORLD_MOVED = _cfg["current"]
+        for w in _cfg.get("worlds") or []:
+            if w.get("path") == _cfg["current"]:
+                w["path"] = str(_found)
+        _cfg["current"] = str(_found)
+        try:
+            save_config(_cfg)
+        except OSError:
+            pass
 else:
     WORLD_MISSING = _cfg.get("current") or ""
     WORLD = DEFAULT_WORLD_DIR
@@ -1313,7 +1368,7 @@ class H(BaseHTTPRequestHandler):
             world = jload("world.json", None)
             return self.send_json({"entries": entries, "world": world, "settings": settings(),
                                    "state": jload("state.json", {}), "root": str(ROOT), "worldPath": str(WORLD),
-                                   "worldMissing": WORLD_MISSING, "version": app_version()})
+                                   "worldMissing": WORLD_MISSING, "worldMoved": WORLD_MOVED, "version": app_version()})
         if route.startswith("history/"):
             parts = route.split("/")
             d = HISTORY / parts[1]
@@ -1778,6 +1833,8 @@ def main():
     SERVER = ThreadingHTTPServer(("127.0.0.1", PORT), H)
     SERVER.daemon_threads = True
     log("started", ROOT, "v" + app_version()["version"], "world:", WORLD)
+    if WORLD_MOVED:
+        log("world moved from", WORLD_MOVED, "to", WORLD)
     threading.Thread(target=watchdog, daemon=True).start()
     if "--no-window" not in sys.argv:
         open_window()

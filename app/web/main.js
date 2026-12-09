@@ -175,7 +175,7 @@ $("#fwdBtn").onclick = () => history.forward();
   try {
     const b = await api("bootstrap");
     M.root = b.root; M.settings = b.settings; M.state = b.state || {};
-    M.version = b.version || { version: "0.0.0", date: "", repo: "0Frog2/morgul" }; M.worldPath = b.worldPath || ""; M.worldMissing = b.worldMissing || "";
+    M.version = b.version || { version: "0.0.0", date: "", repo: "0Frog2/morgul" }; M.worldPath = b.worldPath || ""; M.worldMissing = b.worldMissing || ""; M.worldMoved = b.worldMoved || "";
     applyTheme();
     M.world = b.world || structuredClone(DEFAULT_WORLD);
     // worlds made before "Settings → World" existed: keep the description the AI always used for them

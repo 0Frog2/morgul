@@ -1,6 +1,13 @@
 // What's new, newest first. Shown once after each update (Settings → Morgul → What's new shows it again).
 // Add an entry here and bump app/version.json for every release.
 const APP_CHANGELOG = [
+  { v: "1.11.1", items: [
+    "<b>Worlds in Google Drive follow Google Drive.</b> If Google Drive switches between streaming (a G: drive) and mirroring (a My Drive folder on your PC), your world moves with it. Morgul now finds it in the new place by itself and remembers it, instead of saying the drive is unplugged.",
+    "Right after Windows starts, Morgul waits a few seconds for a cloud drive that isn't there yet.",
+  ], bg: [
+    "<b>Световете в Google Drive следват Google Drive.</b> Ако Google Drive смени поточен режим (устройство G:) с огледален (папка My Drive на компютъра), светът се мести с него. Morgul вече сам го намира на новото място и го запомня, вместо да казва, че устройството е изключено.",
+    "Веднага след старт на Windows Morgul изчаква няколко секунди облачно устройство, което още не е готово.",
+  ] },
   { v: "1.11.0", items: [
     "<b>Sigils:</b> rest the mouse on any picture on an entry and press <b>⛨</b> to mark it as a sigil — a name, a kind (heraldic, magical, religious or other), what it means, and the other places, people or things it marks. One sigil can mark many locations; it shows on each of their pages.",
     "<b>Heraldry &amp; sigils</b> (the sidebar's Heraldry, renamed): every sigil and coat of arms in one list, with search and filters by kind and owner. <b>＋ New sigil</b> adds one from there.",
