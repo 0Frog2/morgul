@@ -1,12 +1,14 @@
 # Morgul
 
-A light, offline worldbuilding compendium for Windows: characters, places, events, maps, timelines,
+A light, offline worldbuilding compendium for Windows and Linux: characters, places, events, maps, timelines,
 magic systems, rituals, relationships and your story, all in one place. Your world is stored as plain
 Markdown files on your own computer.
 
 ## Download and install
 1. Download **[Morgul (zip)](https://github.com/0Frog2/morgul/archive/refs/heads/release.zip)**, the newest released version.
-2. Unzip it where you want Morgul to live and double-click **Install.cmd**.
+2. Unzip it where you want Morgul to live.
+   - **Windows:** double-click **Install.cmd**.
+   - **Linux:** open a terminal in the folder and run `bash install.sh`.
 
 Full instructions are in [README.txt](README.txt).
 

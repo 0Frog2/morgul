@@ -309,6 +309,7 @@ def ollama_up(timeout=1.5):
 def find_ollama():
     cands = [Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe",
              Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Ollama" / "ollama.exe"]
+    cands += [Path("/usr/local/bin/ollama"), Path("/usr/bin/ollama"), Path.home() / ".local" / "bin" / "ollama"]
     w = shutil.which("ollama")
     if w:
         cands.insert(0, Path(w))
@@ -326,9 +327,12 @@ def ensure_ollama():
     env = dict(os.environ)
     env.update({"OLLAMA_VULKAN": "1", "OLLAMA_NUM_PARALLEL": "1", "OLLAMA_MAX_LOADED_MODELS": "1",
                 "LLAMA_ARG_CACHE_RAM": "0", "LLAMA_ARG_CTX_CHECKPOINTS": "1"})
-    flags = 0x08000000 | 0x00004000 if os.name == "nt" else 0     # no window, below-normal priority
     logf = open(LOCAL / "ollama.log", "a", encoding="utf-8")
-    OLLAMA_PROC = subprocess.Popen([str(exe), "serve"], env=env, stdout=logf, stderr=logf, creationflags=flags)
+    if os.name == "nt":       # no window, below-normal priority
+        OLLAMA_PROC = subprocess.Popen([str(exe), "serve"], env=env, stdout=logf, stderr=logf, creationflags=0x08000000 | 0x00004000)
+    else:                     # own process group, so it can be stopped together with its model runner
+        OLLAMA_PROC = subprocess.Popen([str(exe), "serve"], env=env, stdout=logf, stderr=logf, start_new_session=True,
+                                       preexec_fn=lambda: os.nice(5))
     for _ in range(40):
         time.sleep(0.5)
         if ollama_up():
@@ -342,6 +346,12 @@ def stop_ollama():
     if OLLAMA_PROC and OLLAMA_PROC.poll() is None:
         if os.name == "nt":       # /T ends the whole process tree: `ollama serve` and its runner child
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(OLLAMA_PROC.pid)], capture_output=True, creationflags=0x08000000)
+        else:
+            import signal
+            try:
+                os.killpg(OLLAMA_PROC.pid, signal.SIGTERM)
+            except OSError:
+                pass
         try:
             OLLAMA_PROC.terminate()
             OLLAMA_PROC.wait(5)
@@ -597,7 +607,8 @@ def world_import_file(data: bytes, dest):
 # (main may hold work in progress). Morgul only goes online to read the tiny version file there,
 # and to download a new version when the author presses "Update now". It works fully offline otherwise.
 # An update replaces only the app code (the files below). Worlds, settings, backups and exports are never touched.
-MANAGED_ROOT_FILES = ["Morgul.vbs", "README.txt", "Install.cmd", "Uninstall.cmd", "setup/install.ps1"]
+MANAGED_ROOT_FILES = ["Morgul.vbs", "README.txt", "Install.cmd", "Uninstall.cmd", "setup/install.ps1",
+                      "morgul.sh", "install.sh", "uninstall.sh"]
 PREVIOUS = APP_DIR / "_previous"
 RELEASE_BRANCH = "release"
 UPDATE_CACHE = {}
@@ -909,8 +920,32 @@ def remember_world(path: Path, name=None, make_current=True):
     save_config(c)
 
 
+def open_path(p):
+    """Show a file or folder in the system's own app (Explorer on Windows, the file manager or viewer on Linux)."""
+    try:
+        if os.name == "nt":
+            os.startfile(str(p))
+        else:
+            opener = shutil.which("xdg-open") or shutil.which("open")
+            if opener:
+                subprocess.Popen([opener, str(p)], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as e:
+        log("open", p, e)
+
+
 def pick_folder(title="Choose a folder"):
-    """The Windows folder picker (tkinter ships with Python). Returns "" when cancelled or unavailable."""
+    """The system's folder picker: zenity/kdialog on Linux, tkinter (ships with Python on Windows) otherwise.
+    Returns "" when cancelled, None when no picker is available."""
+    if os.name != "nt":
+        for cmd in (["zenity", "--file-selection", "--directory", f"--title={title}"],
+                    ["kdialog", "--getexistingdirectory", str(Path.home()), "--title", title]):
+            if shutil.which(cmd[0]):
+                try:
+                    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+                    path = r.stdout.strip()
+                    return str(Path(path)) if r.returncode == 0 and path else ""
+                except (OSError, subprocess.TimeoutExpired) as e:
+                    log("folder picker", e)
     try:
         import tkinter
         from tkinter import filedialog
@@ -928,7 +963,7 @@ def pick_folder(title="Choose a folder"):
 def world_open(path, create=False, name=None):
     p = Path(path).expanduser()
     if not p.is_absolute():
-        return {"error": "Please give a full folder path, like D:\\Worlds\\My world."}
+        return {"error": "Please give a full folder path, like " + ("D:\\Worlds\\My world" if os.name == "nt" else "/home/you/Worlds/My world") + "."}
     if p.resolve() in (ROOT.resolve(), APP_DIR.resolve()) or APP_DIR.resolve() in p.resolve().parents:
         return {"error": "Pick a folder outside Morgul's app folder."}
     if not p.exists():
@@ -986,7 +1021,7 @@ def problem_report():
     return "\n".join([
         "Morgul problem report",
         f"Version: {app_version()['version']} ({app_version()['date']})",
-        f"Windows: {platform.platform()}",
+        f"System: {platform.platform()}",
         f"Python: {sys.version.split()[0]} at {hide(sys.executable)}",
         f"Morgul folder: {hide(ROOT)}",
         f"World folder: {hide(WORLD)}{'  (configured world missing: ' + hide(WORLD_MISSING) + ')' if WORLD_MISSING else ''}",
@@ -1456,8 +1491,8 @@ class H(BaseHTTPRequestHandler):
             return self.export(self.jbody())
         if route == "open":
             p = Path(self.jbody().get("path", ""))
-            if os.name == "nt" and p.exists():
-                os.startfile(str(p))
+            if p.exists():
+                open_path(p)
             return self.send_json({"ok": True})
         if route == "backup":
             return self.send_json({"file": backup(force=True)})
@@ -1650,9 +1685,12 @@ def restart():
     exe = sys.executable
     if os.name == "nt" and exe.lower().endswith("python.exe"):
         exe = exe[:-len("python.exe")] + "pythonw.exe"
-    flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0       # detached, own process group
     # start the new server first (it waits for the port); this process ends as soon as its server stops
-    subprocess.Popen([exe, str(Path(__file__).resolve()), "--restart"], cwd=str(ROOT), creationflags=flags, close_fds=True)
+    if os.name == "nt":       # detached, own process group
+        subprocess.Popen([exe, str(Path(__file__).resolve()), "--restart"], cwd=str(ROOT), creationflags=0x00000008 | 0x00000200, close_fds=True)
+    else:
+        subprocess.Popen([exe, str(Path(__file__).resolve()), "--restart"], cwd=str(ROOT), start_new_session=True, close_fds=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if SERVER:
         SERVER.shutdown()
         SERVER.server_close()
@@ -1680,9 +1718,42 @@ def prepare_profile():
         log("spellcheck prefs", e)
 
 
+def pid_alive(pid):
+    try:                      # a closed window whose process hasn't been collected yet is a "zombie": count it as closed
+        if Path(f"/proc/{pid}/stat").read_text().split(") ", 1)[1][:1] in ("Z", "X"):
+            return False
+    except (OSError, IndexError):
+        pass
+    try:
+        os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def linux_window_state():
+    """Chromium on Linux keeps a 'SingletonLock' link (pointing to "<host>-<pid>") while it runs."""
+    lock = LOCAL / "window" / "SingletonLock"
+    try:
+        target = os.readlink(lock)
+    except OSError:
+        return None
+    try:
+        return pid_alive(int(target.rsplit("-", 1)[-1]))
+    except ValueError:
+        return None
+
+
 def window_open():
     """True/False while Morgul's own Edge window is (not) running, None if we can't tell.
     Edge keeps a locked 'lockfile' in its profile folder for as long as it runs."""
+    if os.name != "nt":
+        alive = linux_window_state()
+        if alive:
+            return True
+        return False if WINDOW_SEEN else None
     lock = LOCAL / "window" / "lockfile"
     if not lock.exists():
         return False if WINDOW_SEEN else None
@@ -1723,11 +1794,22 @@ def watchdog():
             return
 
 
+LINUX_BROWSERS = ("chromium", "chromium-browser", "google-chrome-stable", "google-chrome", "microsoft-edge-stable",
+                  "microsoft-edge", "brave-browser", "vivaldi-stable", "vivaldi")
+
+
 def find_browser():
-    cands = [Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Microsoft/Edge/Application/msedge.exe",
-             Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Microsoft/Edge/Application/msedge.exe",
-             Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Google/Chrome/Application/chrome.exe"]
-    return next((c for c in cands if c.exists()), None)
+    """A Chromium-type browser for Morgul's own app window: Edge on Windows; Chromium, Chrome, Edge, Brave or Vivaldi on Linux."""
+    if os.name == "nt":
+        cands = [Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Microsoft/Edge/Application/msedge.exe",
+                 Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Microsoft/Edge/Application/msedge.exe",
+                 Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Google/Chrome/Application/chrome.exe"]
+        return next((c for c in cands if c.exists()), None)
+    for name in LINUX_BROWSERS:
+        w = shutil.which(name)
+        if w:
+            return Path(w)
+    return None
 
 
 # ---------------------------------------------------------------- PDF files without the print window
@@ -1749,7 +1831,7 @@ def find_pdf_browser():
 def make_pdf(html, name):
     exe = find_pdf_browser()
     if not exe:
-        return {"error": "Edge or Chrome is needed to make a PDF."}
+        return {"error": "Edge, Chrome or Chromium is needed to make a PDF."}
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     for old in PDF_DIR.glob("*.html"):               # yesterday's pages are not needed any more
         if time.time() - old.stat().st_mtime > 3600:
@@ -1794,12 +1876,23 @@ def open_window():
         return
     profile = LOCAL / "window"
     edge_closed = True
-    try:
-        (profile / "lockfile").unlink()      # stale lock from an earlier crash (fails harmlessly if Edge holds it)
-    except FileNotFoundError:
-        pass
-    except OSError:
-        edge_closed = False                  # Morgul's Edge window is already open
+    if os.name != "nt":
+        alive = linux_window_state()
+        if alive:
+            edge_closed = False
+        elif alive is False:                 # left behind by a crash
+            for n in ("SingletonLock", "SingletonSocket", "SingletonCookie"):
+                try:
+                    (profile / n).unlink()
+                except OSError:
+                    pass
+    else:
+        try:
+            (profile / "lockfile").unlink()      # stale lock from an earlier crash (fails harmlessly if Edge holds it)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            edge_closed = False                  # Morgul's Edge window is already open
     if edge_closed:
         prepare_profile()
     args = [str(exe), f"--app={url}", f"--user-data-dir={profile}", "--window-size=1440,900",
@@ -1808,7 +1901,12 @@ def open_window():
             "--disable-background-networking", "--disable-sync", "--disable-extensions",
             "--disk-cache-size=33554432", "--renderer-process-limit=2",
             "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"]
-    subprocess.Popen(args, creationflags=0x08000000 if os.name == "nt" else 0)
+    if os.name == "nt":
+        subprocess.Popen(args, creationflags=0x08000000)
+    else:
+        args += ["--password-store=basic", "--class=Morgul", "--name=Morgul"]   # no keyring prompt; own taskbar entry
+        proc = subprocess.Popen(args, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        threading.Thread(target=proc.wait, daemon=True).start()     # collect it when the window closes
 
 
 def already_running():

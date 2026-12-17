@@ -19,7 +19,7 @@ const THEMES = {
 const THEME_COLORS = [["bg", "Background", "Фон"], ["panel", "Panels and cards", "Панели и карти"], ["side", "Sidebar", "Странична лента"], ["raised", "Raised (buttons, menus)", "Повдигнати (бутони, менюта)"],
   ["line", "Lines and borders", "Линии и рамки"], ["text", "Text", "Текст"], ["accent", "Accent and glow", "Акцент и сияние"], ["link", "Links", "Връзки"], ["warn", "Warnings", "Предупреждения"], ["danger", "Delete", "Изтриване"]];
 const THEME_FONTS = ["Segoe UI", "Cambria", "Georgia", "Palatino Linotype", "Book Antiqua", "Garamond", "Times New Roman", "Constantia", "Calibri", "Candara", "Corbel",
-  "Trebuchet MS", "Verdana", "Tahoma", "Arial", "Bahnschrift", "Sitka Text", "Gabriola", "Consolas", "Cascadia Mono", "Courier New"];
+  "Trebuchet MS", "Verdana", "Tahoma", "Arial", "Bahnschrift", "Sitka Text", "Gabriola", "Consolas", "Cascadia Mono", "Courier New", "DejaVu Sans", "DejaVu Serif", "Liberation Serif", "Liberation Sans", "Noto Sans", "Noto Serif", "Ubuntu"];
 
 const mergeTheme = (...ts) => ts.reduce((a, t) => t ? { ...a, ...t, colors: { ...a.colors, ...(t.colors || {}) }, fonts: { ...a.fonts, ...(t.fonts || {}) } } : a, structuredClone(THEME_DEFAULT));
 // older settings stored a flat color object (bg, panel, …): read those as colors
@@ -98,7 +98,7 @@ const ThemeEditor = {
     $$("[data-num]", box).forEach(i => i.oninput = () => set({ [i.dataset.num]: +i.value }));
     $$("[data-font]", box).forEach(s => s.onchange = async () => {
       let f = s.value;
-      if (f === "__other") { f = await promptBox(tf("Font name exactly as Windows shows it", "Име на шрифта, точно както е в Windows"), "", "Book Antiqua"); if (!f) return this.render(box); }
+      if (f === "__other") { f = await promptBox(tf("Font name exactly as your system shows it", "Име на шрифта, точно както е в системата"), "", "Book Antiqua"); if (!f) return this.render(box); }
       set({ fonts: { [s.dataset.font]: f } }, s.value === "__other");
     });
     $("[data-dense]", box).onchange = e => set({ dense: e.target.checked });

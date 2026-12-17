@@ -1,6 +1,11 @@
 // What's new, newest first. Shown once after each update (Settings → Morgul → What's new shows it again).
 // Add an entry here and bump app/version.json for every release.
 const APP_CHANGELOG = [
+  { v: "1.12.0", items: [
+    "<b>Morgul runs on Linux.</b> Unzip it and run <code>bash install.sh</code>: it checks Python and a browser for Morgul's own window (it offers to install Chromium), and adds Morgul to the app menu and the desktop. Updates, worlds, backups, PDF files and the folder picker all work there. Help → Morgul on Linux has the details.",
+  ], bg: [
+    "<b>Morgul работи на Linux.</b> Разархивирайте го и изпълнете <code>bash install.sh</code>: проверява Python и браузър за собствения прозорец на Morgul (предлага да инсталира Chromium) и добавя Morgul в менюто и на работния плот. Обновления, светове, архиви, PDF файлове и изборът на папка работят и там. Помощ → Morgul на Linux има подробности.",
+  ] },
   { v: "1.11.1", items: [
     "<b>Worlds in Google Drive follow Google Drive.</b> If Google Drive switches between streaming (a G: drive) and mirroring (a My Drive folder on your PC), your world moves with it. Morgul now finds it in the new place by itself and remembers it, instead of saying the drive is unplugged.",
     "Right after Windows starts, Morgul waits a few seconds for a cloud drive that isn't there yet.",

@@ -1,6 +1,6 @@
 MORGUL
 ======
-A light, offline worldbuilding compendium for Windows. Keep your characters, places,
+A light, offline worldbuilding compendium for Windows and Linux. Keep your characters, places,
 events, maps, timelines, magic systems, rituals, relationships and story in one place.
 Your world is stored as plain text files on your own computer. Nothing is sent anywhere.
 
@@ -88,6 +88,21 @@ UNINSTALL
 Double-click Uninstall.cmd. It removes the shortcuts.
 Your world stays where it is. Delete the Morgul folder yourself when you no longer need it
 (copy your World folder and Backups somewhere safe first if you want to keep them).
+
+
+ON LINUX (Linux Mint, Ubuntu, Debian, Fedora...)
+--------
+1. Unzip this folder where you want Morgul to live, for example  ~/Morgul
+2. Open a terminal in that folder (in the file manager: right-click > Open Terminal Here)
+   and run:   bash install.sh
+3. It checks Python 3 and a browser for Morgul's own window (Chromium, Chrome, Edge or
+   Brave), offers to install what's missing (it asks first, and asks for your password),
+   adds Morgul to your app menu (Office) and desktop, and starts it.
+Open it from the app menu or the desktop afterwards. Updates work the same as on Windows.
+The AI helper on Linux:   curl -fsSL https://ollama.com/install.sh | sh
+then:   ollama pull gemma4:e4b
+(The AI needs about 8 GB of memory; on a small laptop leave it off. Morgul works fine without it.)
+To remove the launchers:   bash uninstall.sh
 
 
 SOMETHING WENT WRONG?
